@@ -43,7 +43,18 @@ console.log(`\nPortable siap:\n  ${outDir}`);
 const zip = `${outDir}.zip`;
 rmSync(zip, { force: true });
 // Jalur lewat variabel lingkungan: tanda petik di jalur merusak string PowerShell.
-execFileSync("powershell", ["-NoProfile", "-Command",
-  "Compress-Archive -Path (Join-Path $env:MS_SRC '*') -DestinationPath $env:MS_ZIP -Force"],
-  { stdio: "inherit", env: { ...process.env, MS_SRC: outDir, MS_ZIP: zip } });
+// Berkas exe yang baru disalin kadang masih dikunci pemindai antivirus ("being used by another
+// process"), jadi dicoba ulang beberapa kali. -ErrorAction Stop agar kegagalan benar-benar terdeteksi.
+for (let coba = 1; ; coba++) {
+  rmSync(zip, { force: true });
+  try {
+    execFileSync("powershell", ["-NoProfile", "-Command",
+      "Compress-Archive -Path (Join-Path $env:MS_SRC '*') -DestinationPath $env:MS_ZIP -Force -ErrorAction Stop"],
+      { stdio: "inherit", env: { ...process.env, MS_SRC: outDir, MS_ZIP: zip } });
+    if (existsSync(zip)) break;
+  } catch {}
+  if (coba >= 5) throw new Error("Gagal membuat zip portable setelah 5 percobaan.");
+  console.log(`Zip gagal (percobaan ${coba}), mencoba lagi dalam 5 detik...`);
+  execFileSync("powershell", ["-NoProfile", "-Command", "Start-Sleep -Seconds 5"]);
+}
 console.log(`Zip:\n  ${zip}`);
