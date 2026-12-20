@@ -5,6 +5,9 @@ mobil: satu tombol ON/OFF memindahkan suara HP ke speaker komputer dan mengembal
 Dimulai 2026-12-20. Repo: https://github.com/faridmaruf-hub/head-unit (publik, MIT; dibuat 2026-12-20 atas
 permintaan pemilik). Bahasa UI, dokumen, komentar kode: **Indonesia**.
 
+**Status 2026-12-20:** v0.1.0 bertanda tangan terbit dan terpasang di komputer Humas (autostart aktif).
+Farid mengevaluasi beberapa hari. Titik lanjut: bagian **Rencana** di README.md.
+
 Konvensi installer, pembaruan otomatis, dan dialog Tentang mengikuti **Si Latat** (`..\Penulis Notula`)
 dan **Modem Suite** (`..\modem-sms-app`); lihat `docs/APLIKASI-DESKTOP.md`. Kredit pembuat (wajib):
 Farid Ma'ruf | faridmaruf.com | https://github.com/faridmaruf-hub, di dialog **Tentang** (tombol ⓘ

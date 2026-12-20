@@ -97,3 +97,13 @@ lain>` dan `HEAD_UNIT_PEMBARUAN_UJI=1` (unduh + periksa tanda tangan, pemasangan
 
 Versi yang dipasang sebelum kunci dibuat (build lokal) tidak bisa memperbarui diri: versi
 bertanda tangan pertama dipasang manual sekali di setiap komputer.
+
+## Catatan rilis pertama (2026-12-20)
+Kata sandi kunci diisi tanpa tampil di layar/riwayat:
+```powershell
+$p = Read-Host "Kata sandi kunci Head Unit" -AsSecureString
+$env:TAURI_SIGNING_PRIVATE_KEY = "$env:USERPROFILE\.tauri\head-unit.key"
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))
+npm.cmd run rilis
+```
+Lalu (setelah isi `dist-rilis\vX.Y.Z\` diperiksa dan pemilik setuju): `node scripts/rilis.mjs --terbitkan`.

@@ -40,11 +40,14 @@ Pengembangan dari folder kode: `Jalankan Head Unit.bat` (Python komputer ini, po
 
 - **2026-12-20:** KDE Connect dibangun (protokol v8, pairing, MPRIS). Pause berhasil, lalu koneksi putus. Farid mendapati kontrol hilang bila aplikasi KDE Connect di HP ditutup. **Keputusan Farid: kontrol pemutar dibatalkan ("terima tanpa tombol untuk sekarang")**; kode KDE dihapus. Catatan: aturan firewall Windows "python.exe" (Inbound, Allow, Private+Public) yang dibuat saat uji KDE masih ada; tidak dipakai lagi.
 - **2026-12-20:** Kode ditata ulang mengikuti konvensi Si Latat / Modem Suite (paket `head_unit/`, `desktop/` Tauri, dialog Tentang, pembaruan otomatis, autostart HKCU Run).
+- **2026-12-20:** Build Tauri gagal acak 3 kali (galat rustc berbeda-beda, crash) karena memori commit habis: Google Drive (GoogleDriveFS.exe) memakan ±14 GB. Setelah Google Drive dibuka ulang, build lancar (±14 menit build pertama). Bila build gagal aneh lagi, cek memori dulu.
+- **2026-12-20:** Zip portable gagal karena `uv.exe` dikunci proses lain (dugaan: antivirus); skrip kini mencoba ulang hingga 5 kali. Rilis pertama: variabel kata sandi sempat berisi teks contoh, pakai `Read-Host -AsSecureString` (lihat docs).
 
 ## Rencana
 1. ~~Tahap 1: toggle ON/OFF audio Bluetooth, pilih HP~~ (selesai, diuji Farid)
 2. ~~Tahap 2: volume~~ (selesai). Kontrol pemutar & equalizer: backlog.
-3. Tahap 3: aplikasi desktop 0.1.0 (Tauri) dipasang di komputer Humas + buka saat Windows menyala. Berikutnya: kunci tanda tangan + repo GitHub (keputusan pemilik) agar pembaruan otomatis aktif.
+3. ~~Tahap 3: aplikasi desktop 0.1.0 (Tauri)~~ (selesai 2026-12-20): repo publik dibuat, kunci tanda tangan dibuat pemilik, rilis bertanda tangan v0.1.0 terbit di GitHub, dipasang di komputer Humas dari installer rilis, buka saat Windows menyala aktif, cek pembaruan menjawab "versi terbaru". Diuji Farid: semua bekerja.
+4. **Titik lanjut:** Farid memakai beberapa hari lalu mengevaluasi. Belum terbukti: pembaruan otomatis sungguhan (unduh + cek tanda tangan + pasang); uji bersama rilis perbaikan pertama (0.1.1). Titipan untuk 0.1.1: buang field `data` yang tak terpakai di `desktop/src-tauri/src/lib.rs` (peringatan build). Sisa bersih-bersih opsional: aturan firewall "python.exe" (perlu admin), `Jalankan Head Unit.bat`.
 
 ## Backlog
 - **Kontrol pemutar (play/pause/next/prev) dan info lagu** (dibatalkan untuk sekarang, 2026-12-20, keputusan Farid).
