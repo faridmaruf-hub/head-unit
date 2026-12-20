@@ -11,7 +11,7 @@ Farid Ma'ruf | faridmaruf.com | https://github.com/faridmaruf-hub, di dialog **T
 kanan atas) dan metadata installer. Layar pembuka: "© Farid Ma'ruf". **Tanpa bagian "Untuk"**
 (keputusan Farid 2026-12-20: aplikasi ini tidak spesifik untuk UMBJM; beda dengan Si Latat/Modem
 Suite). "Hak" = lisensi MIT. Kunci rahasia tanda tangan hanya
-dipegang pemilik (`%USERPROFILE%\.tauri\head-unit.key`, BELUM dibuat); jangan pernah meminta atau
+dipegang pemilik (`%USERPROFILE%\.tauri\head-unit.key`, dibuat pemilik 2026-12-20; pubkey di tauri.conf.json); jangan pernah meminta atau
 menyimpannya/kata sandinya.
 
 ## Perangkat (komputer Humas)

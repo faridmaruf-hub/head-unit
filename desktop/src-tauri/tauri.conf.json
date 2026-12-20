@@ -52,7 +52,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "BELUM_DIISI: buat kunci dengan `npx.cmd tauri signer generate -w %USERPROFILE%\\.tauri\\head-unit.key`, lalu tempel isi head-unit.key.pub di sini",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIxNTBGRjE3NEY5NENDODkKUldTSnpKUlBGLzlRc1Z0NGdNRVU3ek1Ec0tNVE9vQ1F6N0RBSzlEa2FBWFh1TWhveGcxVVpvQVMK",
       "endpoints": [
         "https://github.com/faridmaruf-hub/head-unit/releases/latest/download/latest.json"
       ],

@@ -78,15 +78,10 @@ Di halaman aplikasi, dialog **Tentang (ⓘ)** punya **Periksa pembaruan** (serve
 versi baru (dicek diam-diam 30 dtk setelah dibuka lalu tiap 6 jam). **Perbarui sekarang** membawa
 jendela ke layar pembuka (`?perbarui=1`; alamatnya diteruskan Rust lewat `HEAD_UNIT_LAYAR_PEMBUKA`).
 
-**Kunci tanda tangan (BELUM ADA, 2026-12-20).** `plugins.updater.pubkey` di `tauri.conf.json` masih
-berisi teks `BELUM_DIISI…`; `npm.cmd run rilis` menolak berjalan sampai diisi. Pemilik membuat kunci
-sendiri (kata sandi diketik pemilik, tidak lewat percakapan):
-```powershell
-npx.cmd tauri signer generate -w "$env:USERPROFILE\.tauri\head-unit.key"
-```
-lalu isi `head-unit.key.pub` (kunci PUBLIK) ditempel ke `plugins.updater.pubkey`. Kunci rahasia dan
-kata sandinya hanya dipegang pemilik; simpan di dua tempat. Hilang = semua komputer harus dipasang
-ulang manual dengan kunci baru. Saat build rilis:
+**Kunci tanda tangan.** Kunci publik ada di `tauri.conf.json` (`plugins.updater.pubkey`).
+Kunci rahasia (`%USERPROFILE%\.tauri\head-unit.key`, dibuat pemilik 2026-12-20) dan kata sandinya hanya
+dipegang pemilik: tidak pernah masuk repo atau percakapan; simpan di dua tempat. Hilang = semua
+komputer harus dipasang ulang manual dengan kunci baru. Saat build rilis:
 ```powershell
 $env:TAURI_SIGNING_PRIVATE_KEY = "$env:USERPROFILE\.tauri\head-unit.key"
 $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = "<kata sandi kunci>"
