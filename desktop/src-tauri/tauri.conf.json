@@ -1,0 +1,64 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Head Unit",
+  "mainBinaryName": "Head Unit",
+  "version": "0.1.0",
+  "identifier": "com.faridmaruf.headunit",
+  "build": {
+    "frontendDist": "../ui",
+    "beforeDevCommand": "node scripts/siapkan-sumber.mjs",
+    "beforeBuildCommand": "node scripts/siapkan-sumber.mjs"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "publisher": "Farid Ma'ruf",
+    "copyright": "© 2026 Farid Ma'ruf (faridmaruf.com)",
+    "shortDescription": "Head Unit: komputer jadi speaker Bluetooth untuk HP, satu tombol ON/OFF",
+    "longDescription": "Head Unit menjadikan komputer speaker Bluetooth untuk HP, seperti head unit di mobil. Satu tombol memindahkan suara HP ke speaker komputer dan mengembalikannya ke HP, lengkap dengan pengatur volume. Dibuat oleh Farid Ma'ruf, faridmaruf.com, github.com/faridmaruf-hub.",
+    "resources": [
+      "resources/"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "languages": [
+          "English"
+        ],
+        "installerHooks": "./windows/hooks.nsh"
+      },
+      "wix": {
+        "language": "en-US"
+      }
+    },
+    "homepage": "https://faridmaruf.com",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "BELUM_DIISI: buat kunci dengan `npx.cmd tauri signer generate -w %USERPROFILE%\\.tauri\\head-unit.key`, lalu tempel isi head-unit.key.pub di sini",
+      "endpoints": [
+        "https://github.com/faridmaruf-hub/head-unit/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head Unit</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #131a26; --line: #222c3d;
+    --text: #e8edf5; --muted: #8592a8;
+    --on: #2bd47d; --busy: #f5b942; --err: #ff6b6b; --accent: #4da3ff;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at top, #16213a 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: grid; grid-template-rows: auto 1fr auto;
+    user-select: none;
+  }
+  a { color: var(--accent); }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 18px 28px; color: var(--muted); font-size: 15px;
+  }
+  .kanan { display: flex; align-items: center; gap: 16px; }
+  #clock { font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
+  main {
+    display: grid; place-items: center; align-content: center; gap: 26px;
+    padding: 0 24px;
+  }
+  /* Toggle besar */
+  #toggle {
+    width: 260px; height: 260px; border-radius: 50%;
+    border: 3px solid var(--line); background: var(--panel);
+    color: var(--muted); cursor: pointer;
+    display: grid; place-items: center; align-content: center; gap: 10px;
+    font: inherit; transition: all .25s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,.45);
+  }
+  #toggle:active { transform: scale(.97); }
+  #toggle svg { width: 84px; height: 84px; }
+  #toggle .label { font-size: 26px; font-weight: 600; letter-spacing: .5px; }
+  #toggle .sub { font-size: 14px; }
+  body[data-state="on"] #toggle {
+    border-color: var(--on); color: var(--on);
+    box-shadow: 0 0 0 10px rgba(43,212,125,.08), 0 0 60px rgba(43,212,125,.25);
+  }
+  body[data-state="connecting"] #toggle { border-color: var(--busy); color: var(--busy); animation: pulse 1.2s infinite; }
+  body[data-state="error"] #toggle { border-color: var(--err); }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 16px rgba(245,185,66,.12); } }
+
+  #message { font-size: 18px; text-align: center; max-width: 640px; min-height: 1.4em; }
+  body[data-state="error"] #message { color: var(--err); }
+
+  #device {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 16px; min-width: 280px;
+  }
+  .hint {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 20px; max-width: 640px; color: var(--muted); font-size: 15px; line-height: 1.55;
+  }
+  .hint b { color: var(--text); }
+  .hint ol { margin: 8px 0 0; padding-left: 20px; }
+
+  /* Bilah bawah: volume */
+  footer {
+    display: flex; align-items: center; gap: 16px;
+    margin: 0 20px 18px; padding: 12px 18px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  }
+  .icon-btn {
+    width: 52px; height: 52px; flex: none; border-radius: 14px;
+    background: transparent; border: 1px solid var(--line); color: var(--text);
+    display: grid; place-items: center; cursor: pointer; font: inherit;
+  }
+  .icon-btn svg { width: 26px; height: 26px; }
+  #mute.muted { color: var(--err); border-color: var(--err); }
+  #volval { width: 48px; text-align: right; font-size: 18px; font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 4px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px;
+    border-radius: 50%; background: var(--text); border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+  }
+  #vol { flex: 1; height: 30px; }
+  body.is-muted #vol { --accent: var(--muted); }
+
+  /* Tombol ⓘ + dialog Tentang (konvensi Si Latat) */
+  .btn-tentang { position: relative; width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--muted); display: grid; place-items: center; }
+  .btn-tentang:hover { color: var(--text); border-color: var(--muted); }
+  .pb-titik { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--err); border: 2px solid var(--bg); }
+  .tentang { width: min(560px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 16px;
+    background: #101722; color: var(--text); user-select: text; }
+  .tentang::backdrop { background: rgba(0,0,0,.55); }
+  .tentang:focus { outline: none; }
+  .tentang-kepala { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .tentang-kepala h2 { margin: 0; font-size: 19px; font-weight: 600; }
+  .tentang-tutup { margin-left: auto; padding: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .tentang-tutup:hover { color: var(--text); }
+  .tentang-isi { padding: 6px 20px 18px; font-size: 14px; line-height: 1.6; max-height: calc(100vh - 140px); overflow: auto; }
+  .tentang-isi h3 { margin: 16px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted); }
+  .tentang-isi p { margin: 0 0 6px; }
+  .tentang-versi { color: var(--muted); }
+  .tentang-teknik { margin-top: 16px !important; color: var(--muted); font-size: 12.5px; }
+  .pb-catatan { white-space: pre-wrap; font: inherit; font-size: 13px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; max-height: 160px; overflow: auto; }
+  .pb-aksi { display: flex; gap: 8px; align-items: center; margin-top: 8px !important; }
+  .btn { font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none; }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .sakelar { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .sakelar input { width: 18px; height: 18px; accent-color: var(--accent); }
+</style>
+</head>
+<body data-state="off">
+<header>
+  <div>Head Unit · Speaker Komputer</div>
+  <div class="kanan">
+    <div id="clock">--:--</div>
+    <button id="btn-tentang" class="btn-tentang" title="Tentang Head Unit" aria-label="Tentang Head Unit">
+      <span id="pb-titik" class="pb-titik" hidden></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <button id="toggle" aria-label="Alihkan suara HP">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5 6 9H3v6h3l5 4V5z"/>
+      <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+    </svg>
+    <span class="label" id="label">OFF</span>
+    <span class="sub" id="sub">Suara di HP</span>
+  </button>
+
+  <div id="message">Memuat…</div>
+
+  <select id="device" hidden></select>
+
+  <div class="hint" id="hint" hidden>
+    <b>HP belum terdeteksi sebagai sumber audio.</b>
+    <ol>
+      <li>Nyalakan Bluetooth di HP.</li>
+      <li>Bila tetap kosong: di Windows buka <b>Pengaturan → Bluetooth &amp; perangkat</b>, hapus HP dari daftar, lalu pasangkan ulang dari HP.</li>
+      <li>Daftar di sini akan muncul sendiri, tanpa perlu memuat ulang.</li>
+    </ol>
+  </div>
+</main>
+
+<footer>
+  <button class="icon-btn" id="mute" title="Bisukan (M)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="mute-x" d="M16 9l5 6M21 9l-5 6" style="display:none"/>
+      <path id="mute-w" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+    </svg>
+  </button>
+  <input type="range" id="vol" min="0" max="100" step="1" value="0" aria-label="Volume">
+  <div id="volval">–</div>
+</footer>
+
+<dialog id="tentang" class="tentang" aria-labelledby="tentang-judul" tabindex="-1">
+  <div class="tentang-kepala">
+    <img src="ikon.png" alt="" width="32" height="32">
+    <h2 id="tentang-judul">Tentang Head Unit</h2>
+    <button id="tentang-tutup" class="tentang-tutup" title="Tutup" aria-label="Tutup">
+      <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+    </button>
+  </div>
+  <div class="tentang-isi">
+    <p class="tentang-versi">Head Unit · Versi <span id="tentang-versi">…</span></p>
+    <p>Komputer menjadi speaker Bluetooth untuk HP, seperti head unit di mobil. Satu tombol
+      memindahkan suara HP ke speaker komputer, dan menekannya lagi mengembalikan suara ke HP,
+      tanpa membuka pengaturan Bluetooth. Semua berjalan di komputer ini: tidak ada data yang
+      dikirim ke mana pun.</p>
+    <h3>Dirancang dan dibuat oleh</h3>
+    <p><b>Farid Ma'ruf</b><br>
+      <a href="https://faridmaruf.com" target="_blank" rel="noopener">faridmaruf.com</a> ·
+      <a href="https://github.com/faridmaruf-hub" target="_blank" rel="noopener">github.com/faridmaruf-hub</a></p>
+    <h3>Hak</h3>
+    <p>© 2026 Farid Ma'ruf. Kode sumber terbuka dengan
+      <a href="https://github.com/faridmaruf-hub/head-unit" target="_blank" rel="noopener">lisensi MIT</a>.</p>
+    <h3>Pengaturan</h3>
+    <label class="sakelar"><input type="checkbox" id="autostart"> Buka Head Unit saat Windows menyala</label>
+    <h3>Pembaruan</h3>
+    <p id="pb-status">Head Unit memeriksa versi baru setiap kali dibuka.</p>
+    <pre id="pb-catatan" class="pb-catatan" hidden></pre>
+    <p class="pb-aksi">
+      <button id="btn-cek-pb" class="btn">Periksa pembaruan</button>
+      <a id="btn-perbarui" class="btn primary" hidden>Perbarui sekarang</a>
+    </p>
+    <p class="tentang-teknik">Dibuat dengan Python, Tauri, Windows Runtime (AudioPlaybackConnection), dan pycaw</p>
+  </div>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let last = null;
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json", "X-HeadUnit": "1" },
+    body: JSON.stringify(body),
+  };
+  const r = await fetch("/api/" + path, opt);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function render(s) {
+  last = s;
+  document.body.dataset.state = s.state;
+  const on = s.state === "on", conn = s.state === "connecting";
+  $("label").textContent = on ? "ON" : conn ? "…" : "OFF";
+  $("sub").textContent = on ? "Suara di speaker" : conn ? "Menyambungkan" : "Suara di HP";
+  $("message").textContent = s.message;
+
+  const sel = $("device");
+  const ids = s.devices.map(d => d.id).join("|");
+  if (sel.dataset.ids !== ids) {
+    sel.innerHTML = "";
+    for (const d of s.devices) sel.add(new Option(d.name, d.id));
+    sel.dataset.ids = ids;
+  }
+  // Jangan menimpa pilihan saat dropdown sedang dibuka/dipakai.
+  if (s.device_id && document.activeElement !== sel) sel.value = s.device_id;
+  sel.hidden = s.devices.length < 2;          // satu HP saja: tidak perlu dipilih
+  sel.disabled = conn;
+  const name = (s.devices.find(d => d.id === s.connected_id) || {}).name;
+  if (on && name) $("sub").textContent = name;
+  $("hint").hidden = !(s.enumerated && s.devices.length === 0);
+  if (s.volume) renderVolume(s.volume);
+}
+
+/* ---------- Volume ---------- */
+let volDragging = false, volTimer = null;
+function setFill(el) {
+  const p = (el.value - el.min) / (el.max - el.min) * 100;
+  el.style.setProperty("--fill", p + "%");
+}
+function renderVolume(v) {
+  const vol = $("vol");
+  if (!volDragging) { vol.value = v.level; setFill(vol); $("volval").textContent = v.level; }
+  document.body.classList.toggle("is-muted", v.mute);
+  $("mute").classList.toggle("muted", v.mute);
+  $("mute-x").style.display = v.mute ? "" : "none";
+  $("mute-w").style.display = v.mute ? "none" : "";
+  $("mute").dataset.muted = v.mute ? "1" : "";
+}
+const post = (path, body) => api(path, body).then(s => { if (!busy && s && s.state) render(s); return s; });
+$("vol").addEventListener("pointerdown", () => volDragging = true);
+window.addEventListener("pointerup", () => { if (volDragging) setTimeout(() => volDragging = false, 300); });
+$("vol").addEventListener("input", (e) => {
+  setFill(e.target); $("volval").textContent = e.target.value;
+  clearTimeout(volTimer);
+  volTimer = setTimeout(() => post("volume", { level: +e.target.value }), 60);
+});
+$("mute").addEventListener("click", () => post("volume", { mute: !$("mute").dataset.muted }));
+
+/* ---------- ON/OFF & pilih HP ---------- */
+async function refresh() {
+  if (busy) return;
+  try { render(await api("status")); }
+  catch { $("message").textContent = "Aplikasi di komputer tidak berjalan."; }
+}
+
+async function toggle() {
+  if (busy) return;
+  busy = true;
+  if (last && last.state !== "on") render({ ...last, state: "connecting", message: "Menyambungkan…" });
+  try { render(await api("toggle", { device_id: $("device").value || null })); }
+  finally { busy = false; }
+}
+$("toggle").addEventListener("click", toggle);
+
+// Pilih HP: bila sedang ON, langsung pindah sumber suara.
+$("device").addEventListener("change", async (e) => {
+  if (busy) return;
+  busy = true;
+  if (last && last.state === "on") render({ ...last, state: "connecting", message: "Pindah ke " + e.target.selectedOptions[0].text + "…" });
+  try { render(await api("select", { device_id: e.target.value })); }
+  finally { busy = false; e.target.blur(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || $("tentang").open) return;
+  if (e.code === "Space") { e.preventDefault(); toggle(); }
+  else if (e.code === "KeyM") $("mute").click();
+  else if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+    if (e.target.type === "range") return;
+    e.preventDefault();
+    const v = Math.max(0, Math.min(100, +$("vol").value + (e.code === "ArrowUp" ? 2 : -2)));
+    $("vol").value = v; $("vol").dispatchEvent(new Event("input"));
+  }
+});
+
+/* ---------- dialog Tentang & pembaruan (konvensi Si Latat) ---------- */
+async function isiTentang() {
+  try {
+    const t = await api("tentang");
+    $("tentang-versi").textContent = t.version;
+    $("autostart").checked = t.autostart;
+  } catch { $("tentang-versi").textContent = "?"; }
+}
+$("btn-tentang").onclick = () => { $("tentang").showModal(); $("tentang").focus(); isiTentang(); };
+$("tentang-tutup").onclick = () => $("tentang").close();
+$("tentang").addEventListener("click", e => { if (e.target === $("tentang")) $("tentang").close(); });
+$("autostart").addEventListener("change", async (e) => {
+  try { e.target.checked = (await api("autostart", { on: e.target.checked })).autostart; }
+  catch { e.target.checked = !e.target.checked; }
+});
+
+// Hasil pengecekan; titik merah di tombol ⓘ bila ada versi baru.
+function showUpdate(r) {
+  $("pb-titik").hidden = !r.ada;
+  $("btn-tentang").title = r.ada ? `Head Unit ${r.terbaru} tersedia` : "Tentang Head Unit";
+  if (r.galat) return ($("pb-status").textContent = r.galat);
+  $("pb-status").textContent = r.ada
+    ? `Versi ${r.terbaru} tersedia (Anda memakai ${r.sekarang}). Pengaturan tidak tersentuh.`
+    : `Head Unit sudah versi terbaru (${r.sekarang}).`;
+  $("pb-catatan").textContent = r.catatan || "";
+  $("pb-catatan").hidden = !r.catatan;
+  const b = $("btn-perbarui");
+  b.hidden = !r.ada;
+  if (r.perbarui_url) {
+    b.href = r.perbarui_url;          // aplikasi desktop: kembali ke layar pembuka, lalu memperbarui
+    b.textContent = "Perbarui sekarang";
+    b.removeAttribute("target");
+  } else {
+    b.href = r.halaman;               // browser biasa / versi portable: halaman unduhan
+    b.textContent = "Buka halaman unduhan";
+    b.target = "_blank";
+  }
+}
+async function checkUpdate(force = false) {
+  try { showUpdate(await api("pembaruan" + (force ? "?paksa=1" : ""))); } catch {}
+}
+$("btn-cek-pb").onclick = async () => {
+  $("btn-cek-pb").disabled = true;
+  $("pb-status").textContent = "Memeriksa…";
+  await checkUpdate(true);
+  $("btn-cek-pb").disabled = false;
+};
+// Dicek diam-diam 30 dtk setelah dibuka, lalu tiap 6 jam.
+setTimeout(checkUpdate, 30000);
+setInterval(checkUpdate, 6 * 3600 * 1000);
+
+function tick() {
+  $("clock").textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+tick(); setInterval(tick, 10000);
+refresh(); setInterval(refresh, 1000);
+</script>
+</body>
+</html>
